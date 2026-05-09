@@ -1,0 +1,17 @@
+{
+  "name": "mir-vokrug-nas-fullstack",
+  "version": "1.0.0",
+  "description": "Полноценный локальный сайт школьного туристического клуба «Мир вокруг нас»",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "school",
+    "tourism",
+    "club",
+    "website"
+  ],
+  "author": "Mir Vokrug Nas",
+  "license": "MIT"
+}

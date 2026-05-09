@@ -1,0 +1,1552 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мир вокруг нас — школьный туристический клуб</title>
+  <style>
+    :root {
+      --bg: #f8f1e3;
+      --bg2: #eaf4ec;
+      --green: #2f6f4e;
+      --green-dark: #1f4f36;
+      --green-soft: #e6f3ea;
+      --cream: #fffaf0;
+      --orange: #f0a43c;
+      --orange-soft: #fff0d8;
+      --blue: #5d8fc9;
+      --blue-soft: #e6f0fb;
+      --red: #b84a42;
+      --text: #243127;
+      --muted: #6d796f;
+      --card: rgba(255,255,255,.84);
+      --border: rgba(47,111,78,.13);
+      --shadow: 0 18px 45px rgba(30, 60, 42, 0.14);
+    }
+
+    body.dark {
+      --bg: #0e1711;
+      --bg2: #15251a;
+      --green: #7ee0a3;
+      --green-dark: #f2fff5;
+      --green-soft: rgba(126,224,163,.17);
+      --cream: #142019;
+      --orange: #ffc46b;
+      --orange-soft: rgba(255,196,107,.18);
+      --blue: #9acbff;
+      --blue-soft: rgba(154,203,255,.18);
+      --red: #ff9b91;
+      --text: #f6fff8;
+      --muted: #d5e7da;
+      --card: rgba(20,31,23,.96);
+      --border: rgba(242,255,245,.13);
+      --shadow: 0 18px 45px rgba(0,0,0,.36);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(240,164,60,.22), transparent 34%),
+        radial-gradient(circle at 82% 12%, rgba(93,143,201,.18), transparent 32%),
+        linear-gradient(135deg, var(--bg) 0%, var(--bg2) 52%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { border: none; cursor: pointer; font: inherit; }
+    .page { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--cream) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      color: var(--green-dark);
+      letter-spacing: -.02em;
+    }
+
+    .logo-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      color: white;
+      box-shadow: var(--shadow);
+      font-size: 23px;
+    }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .menu a:hover { color: var(--green); }
+
+    .btn {
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      transition: .2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary { background: var(--green); color: white; box-shadow: var(--shadow); }
+    body.dark .btn-primary { color: #082010; }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-light { background: color-mix(in srgb, var(--card) 86%, white 14%); color: var(--green-dark); border: 1px solid var(--border); }
+    .btn-danger { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); border: 1px solid color-mix(in srgb, var(--red) 25%, transparent); }
+    .btn-small { padding: 8px 11px; font-size: 13px; }
+
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 15px;
+      background: var(--card); color: var(--green-dark);
+      border: 1px solid var(--border); position: relative; font-weight: 900;
+    }
+
+    .notify-count {
+      position: absolute; top: -5px; right: -5px;
+      background: var(--red); color: white;
+      min-width: 20px; height: 20px; padding: 0 5px;
+      border-radius: 999px; font-size: 12px;
+      display: none; place-items: center;
+    }
+
+    .user-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--green-dark);
+      font-weight: 900;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.logged .user-pill { display: inline-flex; }
+    body.logged #openAuthButton { display: none; }
+    #adminNav, #accountNav { display: none; }
+    body.logged #accountNav { display: inline; }
+    body.editor #adminNav { display: inline; }
+
+    .hero {
+      display: grid; grid-template-columns: 1.08fr .92fr;
+      gap: 34px; align-items: center;
+      padding: 60px 0 34px;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 10px 14px; border-radius: 999px;
+      background: var(--card); color: var(--green-dark);
+      font-weight: 900; box-shadow: var(--shadow);
+      border: 1px solid var(--border); margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(42px, 7vw, 82px);
+      line-height: .95;
+      letter-spacing: -.055em;
+      color: var(--green-dark);
+      max-width: 780px;
+    }
+
+    .hero-text {
+      font-size: 19px; line-height: 1.7; color: var(--muted);
+      max-width: 690px; margin: 24px 0 28px;
+    }
+
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .hero-card {
+      position: relative; min-height: 455px; border-radius: 34px;
+      background:
+        linear-gradient(160deg, rgba(47,111,78,.92), rgba(93,143,201,.82)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='700'%3E%3Cpath d='M0 530 L160 360 L270 470 L420 260 L560 440 L700 300 L900 520 L900 700 L0 700Z' fill='%23fff' opacity='.22'/%3E%3Cpath d='M0 610 L210 430 L350 560 L530 330 L680 520 L900 390 L900 700 L0 700Z' fill='%23fff' opacity='.16'/%3E%3Ccircle cx='720' cy='110' r='70' fill='%23fff' opacity='.24'/%3E%3C/svg%3E");
+      background-size: cover;
+      overflow: hidden; box-shadow: var(--shadow); color: white;
+    }
+
+    .route-line {
+      position: absolute; inset: 46px; border: 2px dashed rgba(255,255,255,.45);
+      border-radius: 999px 999px 80px 180px; transform: rotate(-8deg);
+    }
+
+    .pin {
+      position: absolute; display: grid; place-items: center;
+      width: 64px; height: 64px; border-radius: 22px;
+      background: rgba(255,255,255,.92); color: #1f4f36;
+      font-size: 30px; box-shadow: 0 16px 35px rgba(16,44,28,.24);
+    }
+
+    .pin.one { top: 78px; left: 60px; }
+    .pin.two { top: 190px; right: 80px; }
+    .pin.three { bottom: 80px; left: 120px; }
+
+    .trip-note {
+      position: absolute; right: 28px; bottom: 28px;
+      width: min(330px, calc(100% - 56px)); padding: 22px;
+      border-radius: 24px; background: rgba(255,255,255,.94);
+      color: #243127; box-shadow: 0 18px 40px rgba(16,44,28,.2);
+    }
+
+    body.dark .trip-note { background: rgba(20,31,23,.96); color: var(--text); }
+    .trip-note h3 { font-size: 21px; margin-bottom: 10px; color: var(--green-dark); }
+    .trip-note p { color: var(--muted); line-height: 1.55; }
+
+    .section { padding: 42px 0; }
+    .section-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 18px; margin-bottom: 22px;
+    }
+
+    .section h2 {
+      font-size: clamp(30px, 4vw, 48px);
+      letter-spacing: -.045em;
+      color: var(--green-dark);
+    }
+
+    .section-subtitle {
+      color: var(--muted); line-height: 1.6;
+      max-width: 710px; margin-top: 8px;
+    }
+
+    .stats, .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: .96fr 1.04fr; gap: 22px; }
+
+    .panel, .card, .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel { padding: 24px; }
+    .stat { padding: 22px; }
+    .stat strong { display: block; font-size: 34px; color: var(--green-dark); letter-spacing: -.04em; }
+    .stat span { color: var(--muted); font-weight: 800; }
+
+    .panel h3, .card h3, .card h4 {
+      color: var(--green-dark); letter-spacing: -.03em; margin-bottom: 10px;
+    }
+
+    .panel p, .card p { color: var(--muted); line-height: 1.62; }
+
+    .route-month { display: grid; grid-template-columns: .96fr 1.04fr; padding: 0; overflow: hidden; }
+    .route-photo {
+      min-height: 330px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      display: grid; place-items: center; font-size: 72px; color: white; overflow: hidden;
+    }
+    .route-photo img, .photo-box img, .gallery-img img, .detail-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .route-content { padding: 28px; }
+    .route-content h3 { font-size: clamp(28px, 4vw, 44px); color: var(--green-dark); letter-spacing: -.04em; margin: 12px 0; }
+
+    .filters { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; margin-bottom: 18px; }
+    input, textarea, select {
+      width: 100%; padding: 13px 14px; border: 1px solid var(--border);
+      border-radius: 16px; background: color-mix(in srgb, var(--card) 90%, white 10%);
+      color: var(--text); outline: none; font: inherit;
+    }
+    body.dark input, body.dark textarea, body.dark select { background: rgba(8,14,10,.72); }
+    input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--muted) 72%, transparent); }
+    textarea { min-height: 105px; resize: vertical; }
+    .field { display: flex; flex-direction: column; gap: 7px; color: var(--green-dark); font-weight: 900; font-size: 14px; }
+    .field.full { grid-column: 1 / -1; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .form-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+
+    .post-card { padding: 18px; display: grid; gap: 14px; position: relative; }
+    .photo-box {
+      height: 205px; border-radius: 22px; overflow: hidden;
+      background: linear-gradient(140deg, var(--green), var(--orange));
+      display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 16px; color: white; font-size: 48px; position: relative;
+    }
+    .photo-box.has { padding: 0; }
+    .photo-date {
+      position: absolute; right: 14px; bottom: 14px;
+      background: color-mix(in srgb, var(--card) 90%, white 10%);
+      color: var(--green-dark); padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 900;
+      border: 1px solid var(--border);
+    }
+    .meta { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      padding: 8px 10px; border-radius: 999px;
+      background: var(--green-soft); color: var(--green-dark);
+      font-weight: 900; font-size: 13px; display: inline-flex; gap: 6px; align-items: center;
+    }
+    .tag.orange { background: var(--orange-soft); color: color-mix(in srgb, var(--orange) 70%, var(--text)); }
+    .tag.blue { background: var(--blue-soft); color: color-mix(in srgb, var(--blue) 70%, var(--text)); }
+
+    .status {
+      padding: 7px 10px; border-radius: 999px; font-weight: 900; font-size: 12px;
+      background: var(--blue-soft); color: color-mix(in srgb, var(--blue) 75%, var(--text));
+    }
+    .status.waiting { background: var(--orange-soft); color: color-mix(in srgb, var(--orange) 72%, var(--text)); }
+    .status.published, .status.open { background: var(--green-soft); color: var(--green-dark); }
+    .status.rejected, .status.closed { background: color-mix(in srgb, var(--red) 18%, transparent); color: var(--red); }
+
+    .list { display: grid; gap: 14px; }
+    .idea-card, .hike-card, .news-card, .gallery-card { padding: 18px; display: grid; gap: 12px; }
+    .gallery-img { height: 170px; border-radius: 20px; background: linear-gradient(135deg,var(--green),var(--blue)); display: grid; place-items: center; color: white; font-size: 42px; overflow: hidden; }
+
+    .account-only, .editor-only { display: none; }
+    body.logged .account-only, body.editor .account-only { display: block; }
+    body.editor .editor-only { display: block; }
+    .guest-only { display: block; }
+    body.logged .guest-only { display: none; }
+
+    .rules, .check-list, .eco-list { list-style: none; display: grid; gap: 12px; margin-top: 16px; }
+    .rules li, .check-list li, .eco-list li, .comment {
+      padding: 14px 16px; border-radius: 18px;
+      background: color-mix(in srgb, var(--cream) 84%, transparent);
+      color: var(--green-dark); font-weight: 800; line-height: 1.5;
+      border: 1px solid var(--border);
+    }
+
+    .comment { color: var(--muted); font-weight: 700; }
+
+    .auth-panel, .modal {
+      position: fixed; inset: 0; display: none; place-items: center;
+      background: rgba(20,35,26,.48); z-index: 60; padding: 20px;
+    }
+    .auth-panel.open, .modal.open { display: grid; }
+    .auth-box, .modal-box {
+      width: min(760px, 100%); max-height: 92vh; overflow: auto;
+      padding: 26px; border-radius: 30px;
+      background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .auth-box { width: min(460px, 100%); }
+    .modal-head, .login-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+    .close-btn { width: 40px; height: 40px; border-radius: 14px; background: var(--card); color: var(--green-dark); border: 1px solid var(--border); font-size: 22px; font-weight: 900; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px; border-radius: 18px; background: color-mix(in srgb, var(--green) 10%, transparent); margin-bottom: 14px; }
+    .tab { padding: 11px; border-radius: 14px; background: transparent; color: var(--green-dark); font-weight: 900; }
+    .tab.active { background: var(--card); box-shadow: var(--shadow); }
+    .hidden { display: none !important; }
+
+    .message {
+      display: none; margin-top: 10px; padding: 12px; border-radius: 16px;
+      font-weight: 900; line-height: 1.45;
+    }
+    .message.ok { display: block; background: var(--green-soft); color: var(--green-dark); }
+    .message.error { display: block; background: color-mix(in srgb, var(--red) 18%, transparent); color: var(--red); }
+    .empty {
+      padding: 18px; border-radius: 20px; border: 1px dashed var(--border);
+      color: var(--muted); background: color-mix(in srgb, var(--card) 70%, transparent); line-height: 1.55;
+    }
+
+    .notify-panel {
+      position: fixed; top: 78px; right: 18px; width: min(390px, calc(100% - 36px));
+      background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow);
+      border-radius: 26px; padding: 18px; z-index: 55; display: none;
+    }
+    .notify-panel.open { display: block; }
+    .notify-item { padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--cream) 84%, transparent); margin-top: 10px; color: var(--muted); line-height: 1.45; }
+    .notify-item small { color: var(--green-dark); font-weight: 900; }
+
+    .detail-photo { height: 280px; border-radius: 22px; overflow: hidden; background: linear-gradient(135deg,var(--green),var(--blue)); display: grid; place-items:center; color: white; font-size: 54px; margin-bottom: 16px; }
+
+    footer { padding: 32px 0; margin-top: 44px; border-top: 1px solid var(--border); color: var(--muted); font-weight: 800; }
+
+    @media print {
+      header, .hero, .section:not(#memo), footer, .auth-panel, .modal, .notify-panel { display: none !important; }
+      #memo { display: block !important; padding: 0; }
+      body { background: white; color: black; }
+      .panel { box-shadow: none; border: 1px solid #ddd; }
+    }
+
+    @media (max-width: 1080px) {
+      .menu a:nth-child(n+4) { display: none; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 940px) {
+      .hero, .grid-2, .route-month { grid-template-columns: 1fr; }
+      .grid-3, .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .page { width: min(100% - 20px, 1180px); }
+      .grid-3, .stats, .grid-4, .form-grid, .filters { grid-template-columns: 1fr; }
+      .section-head { flex-direction: column; align-items: flex-start; }
+      .hero { padding-top: 36px; }
+      .hero-card { min-height: 380px; }
+      .user-pill { max-width: 120px; }
+      .menu { gap: 7px; }
+      .btn { padding: 10px 13px; }
+    }
+  
+    /* ===== Финальная версия: чуть более классический школьный стиль ===== */
+    :root {
+      --classic-line: rgba(47, 111, 78, 0.18);
+      --classic-paper: rgba(255, 253, 246, 0.92);
+    }
+
+    body {
+      background:
+        linear-gradient(180deg, rgba(255, 250, 240, 0.9), rgba(234, 244, 236, 0.9)),
+        radial-gradient(circle at top left, rgba(240,164,60,.14), transparent 32%),
+        radial-gradient(circle at 82% 12%, rgba(93,143,201,.12), transparent 30%);
+    }
+
+    body.dark {
+      --classic-line: rgba(242,255,245,.16);
+      --classic-paper: rgba(20,31,23,.96);
+    }
+
+    .logo span:last-child {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    h1, .section h2, .route-content h3 {
+      font-family: Georgia, 'Times New Roman', serif;
+      letter-spacing: -0.035em;
+    }
+
+    .hero {
+      padding-top: 54px;
+    }
+
+    .hero-card {
+      border: 1px solid rgba(255,255,255,.38);
+    }
+
+    .panel, .card, .stat {
+      background: var(--classic-paper);
+      border: 1px solid var(--classic-line);
+    }
+
+    .section-head {
+      border-bottom: 1px solid var(--classic-line);
+      padding-bottom: 14px;
+    }
+
+    .btn {
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      box-shadow: 0 10px 22px rgba(47, 111, 78, 0.18);
+    }
+
+    .official-strip {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-top: 26px;
+    }
+
+    .official-card {
+      padding: 26px;
+      border-radius: 28px;
+      background: var(--classic-paper);
+      border: 1px solid var(--classic-line);
+      box-shadow: var(--shadow);
+    }
+
+    .official-card h3 {
+      font-family: Georgia, 'Times New Roman', serif;
+      color: var(--green-dark);
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .official-card p {
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+
+    .mini-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-weight: 900;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .objective-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .objective-list li {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--cream) 84%, transparent);
+      color: var(--green-dark);
+      font-weight: 800;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+    }
+
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .steps li {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 14px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--cream) 84%, transparent);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .steps li::before {
+      content: counter(step);
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--green);
+      color: white;
+      font-weight: 900;
+    }
+
+    body.dark .steps li::before {
+      color: #082010;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .contact-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--cream) 84%, transparent);
+      border: 1px solid var(--border);
+    }
+
+    .contact-item strong {
+      display: block;
+      color: var(--green-dark);
+      margin-bottom: 6px;
+    }
+
+    .contact-item span {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .parents-note {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--blue-soft);
+      color: color-mix(in srgb, var(--blue) 72%, var(--text));
+      line-height: 1.6;
+      font-weight: 800;
+      margin-top: 14px;
+    }
+
+    .footer-extended {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .footer-extended h3 {
+      color: var(--green-dark);
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .footer-links a {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .edit-hint {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--orange-soft);
+      color: color-mix(in srgb, var(--orange) 72%, var(--text));
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 940px) {
+      .official-strip,
+      .footer-extended {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="page nav">
+      <a href="#top" class="logo"><span class="logo-mark">🧭</span><span>Мир вокруг нас</span></a>
+      <nav class="menu">
+        <a href="#about">О клубе</a>
+        <a href="#posts">Походы</a>
+        <a href="#ideas">Идеи</a>
+        <a href="#hikes">Календарь</a>
+        <a href="#contacts">Контакты</a>
+        <a href="#gallery">Галерея</a>
+        <a href="#account" id="accountNav">Кабинет</a>
+        <a href="#admin" id="adminNav">Редактор</a>
+        <button class="icon-btn" id="themeBtn" title="Тёмная тема">🌙</button>
+        <button class="icon-btn hidden" id="notifyBtn" title="Уведомления">🔔<span class="notify-count" id="notifyCount">0</span></button>
+        <span class="user-pill" id="userPill">Гость</span>
+        <button class="btn btn-light btn-small hidden" id="logoutBtn">Выйти</button>
+        <button class="btn btn-primary" id="openAuthBtn">Войти</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="notify-panel" id="notifyPanel">
+    <div class="modal-head">
+      <h3>Уведомления</h3>
+      <button class="btn btn-light btn-small" id="readNotesBtn">Прочитано</button>
+    </div>
+    <div id="notifyList"></div>
+  </div>
+
+  <main id="top" class="page">
+    <section class="hero">
+      <div>
+        <div class="badge">🌲 Полноценный сайт школьного туристического клуба</div>
+        <h1>Мир вокруг нас</h1>
+        <p class="hero-text">
+          Официальная страница школьного туристического клуба: маршруты, новости, идеи участников, календарь походов, памятки и безопасная организация мероприятий.
+        </p>
+        <div class="hero-actions">
+          <a href="#about" class="btn btn-primary">О клубе</a>
+          <a href="#posts" class="btn btn-light">Смотреть походы</a>
+          <a href="#join-club" class="btn btn-light">Как вступить</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="route-line"></div>
+        <div class="pin one">⛺</div><div class="pin two">🏔️</div><div class="pin three">🔥</div>
+        <div class="trip-note">
+          <h3>Школьные маршруты и открытия</h3>
+          <p>Клуб помогает участникам узнавать родной край, работать в команде и безопасно путешествовать.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><strong id="postsCount">0</strong><span>постов</span></div>
+      <div class="stat"><strong id="usersCount">0</strong><span>пользователей</span></div>
+      <div class="stat"><strong id="ideasCount">0</strong><span>идей на проверке</span></div>
+      <div class="stat"><strong id="likesCount">0</strong><span>голосов</span></div>
+    </section>
+
+
+    <section id="about" class="section">
+      <div class="section-head">
+        <div>
+          <h2>О клубе</h2>
+          <p class="section-subtitle">Краткая информация о школьном туристическом клубе «Мир вокруг нас».</p>
+        </div>
+      </div>
+
+      <div class="official-strip">
+        <div class="official-card">
+          <span class="mini-label">🏫 Школьный туристический клуб</span>
+          <h3>«Мир вокруг нас»</h3>
+          <p>
+            Туристический клуб «Мир вокруг нас» создан для развития интереса школьников к природе,
+            краеведению, активному отдыху, командной работе и безопасному поведению во время походов
+            и экскурсий.
+          </p>
+          <p>
+            На сайте публикуются новости клуба, ближайшие мероприятия, фотоотчёты, идеи участников,
+            правила безопасности и памятки для подготовки к маршрутам.
+          </p>
+        </div>
+
+        <div class="official-card">
+          <span class="mini-label">🧭 Направления работы</span>
+          <ul class="objective-list">
+            <li>Пешие прогулки и учебные походы.</li>
+            <li>Экскурсии по природным и культурным объектам.</li>
+            <li>Основы ориентирования и подготовки маршрута.</li>
+            <li>Экологическое воспитание и бережное отношение к природе.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="goals" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Цели и задачи</h2>
+          <p class="section-subtitle">Раздел делает сайт более официальным и понятным для школы, родителей и участников.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <h3>Развитие интереса</h3>
+          <p>Формировать у школьников интерес к природе, истории родного края и активному познавательному отдыху.</p>
+        </div>
+        <div class="panel">
+          <h3>Безопасность</h3>
+          <p>Учить участников правилам поведения в походе, работе в группе и ответственному отношению к маршруту.</p>
+        </div>
+        <div class="panel">
+          <h3>Командная работа</h3>
+          <p>Развивать взаимопомощь, дисциплину, самостоятельность и умение принимать решения в группе.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="join-club" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Как вступить в клуб</h2>
+          <p class="section-subtitle">Простой порядок участия для школьников.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Порядок участия</h3>
+          <ol class="steps">
+            <li>Зарегистрируйтесь на сайте и заполните данные участника.</li>
+            <li>Изучите памятку участника и правила безопасности.</li>
+            <li>Выберите ближайший поход или предложите свою идею маршрута.</li>
+            <li>Дождитесь подтверждения записи или комментария редактора.</li>
+          </ol>
+        </div>
+
+        <div class="panel">
+          <h3>Кто может участвовать</h3>
+          <p>
+            В мероприятиях клуба могут участвовать школьники, заинтересованные в прогулках,
+            экскурсиях, изучении природы и командной деятельности.
+          </p>
+          <div class="parents-note">
+            Для участия в реальных школьных мероприятиях может потребоваться согласие родителей
+            и подтверждение сопровождающего педагога.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="parents" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Для родителей</h2>
+          <p class="section-subtitle">Информация о безопасности и организации участия детей в мероприятиях клуба.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <h3>Сопровождение</h3>
+          <p>Мероприятия клуба проводятся под контролем ответственного руководителя и сопровождающих взрослых.</p>
+        </div>
+        <div class="panel">
+          <h3>Безопасность</h3>
+          <p>Перед походом участники знакомятся с правилами поведения, списком необходимых вещей и маршрутом.</p>
+        </div>
+        <div class="panel">
+          <h3>Фотографии</h3>
+          <p>Фотографии участников публикуются только после проверки редактором и при наличии разрешения.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="month" class="section">
+      <div class="section-head">
+        <div><h2>Маршрут месяца</h2><p class="section-subtitle">Главный маршрут, который клуб рекомендует участникам.</p></div>
+      </div>
+      <div class="panel route-month" id="monthRoute"></div>
+    </section>
+
+    <section id="news" class="section">
+      <div class="section-head"><div><h2>Новости клуба</h2><p class="section-subtitle">Объявления, итоги, подготовка и важные изменения.</p></div></div>
+      <div class="grid-3" id="newsList"></div>
+    </section>
+
+    <section id="posts" class="section">
+      <div class="section-head"><div><h2>Куда мы ходили</h2><p class="section-subtitle">Посты о походах, экскурсиях и школьных маршрутах.</p></div></div>
+      <div class="filters">
+        <input id="postSearch" type="search" placeholder="Поиск по постам..." />
+        <select id="postFilter">
+          <option value="all">Все типы</option>
+          <option>Лёгкий маршрут</option><option>Средний маршрут</option><option>Сложный маршрут</option>
+          <option>Учебная экскурсия</option><option>Поход</option><option>Экскурсия</option><option>Прогулка</option>
+        </select>
+      </div>
+      <div class="grid-3" id="postsList"></div>
+    </section>
+
+    <section id="ideas" class="section">
+      <div class="section-head"><div><h2>Идеи участников</h2><p class="section-subtitle">Предложения маршрутов, лайки и модерация редактором.</p></div></div>
+      <div class="panel guest-only">
+        <h3>Нужен аккаунт</h3>
+        <p>Чтобы отправить идею, загрузить фото или голосовать — войдите или зарегистрируйтесь.</p>
+        <div class="form-actions"><button class="btn btn-primary" id="openAuthFromIdeas">Войти / зарегистрироваться</button></div>
+      </div>
+      <div class="panel account-only">
+        <h3>Предложить идею</h3>
+        <form id="ideaForm">
+          <div class="form-grid">
+            <label class="field">Название<input id="ideaTitle" required placeholder="Например: Поход к озеру"></label>
+            <label class="field">Место<input id="ideaPlace" required placeholder="Например: Лесопарк"></label>
+            <label class="field">Для кого<input id="ideaGroup" required placeholder="Например: 6–7 классы"></label>
+            <label class="field">Тип<select id="ideaType"><option>Поход</option><option>Экскурсия</option><option>Прогулка</option><option>Туристическая игра</option></select></label>
+            <label class="field full">Фото<input id="ideaPhoto" type="file" accept="image/*"></label>
+            <label class="field full">Описание<textarea id="ideaDesc" required placeholder="Что там делать и почему это интересно?"></textarea></label>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary">Отправить редактору</button></div>
+          <div class="message" id="ideaMsg"></div>
+        </form>
+      </div>
+      <div class="list" id="ideasList" style="margin-top:18px"></div>
+    </section>
+
+    <section id="hikes" class="section">
+      <div class="section-head"><div><h2>Календарь и ближайшие походы</h2><p class="section-subtitle">Карточки мероприятий и запись с анкетой участника.</p></div></div>
+      <div class="grid-3" id="hikesList"></div>
+    </section>
+
+    <section id="gallery" class="section">
+      <div class="section-head"><div><h2>Галерея клуба</h2><p class="section-subtitle">Фото из постов, галереи и одобренных заявок пользователей.</p></div></div>
+      <div class="grid-4" id="galleryList"></div>
+
+      <div class="panel account-only" style="margin-top:20px">
+        <h3>Отправить фото в галерею</h3>
+        <form id="photoSubmitForm">
+          <div class="form-grid">
+            <label class="field">Название<input id="subPhotoTitle" required placeholder="Например: Команда на маршруте"></label>
+            <label class="field">Подпись<input id="subPhotoCaption" required placeholder="Например: Майский поход"></label>
+            <label class="field full">Фото<input id="subPhotoFile" type="file" accept="image/*" required></label>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary">Отправить на модерацию</button></div>
+          <div class="message" id="photoSubmitMsg"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="account" class="section account-only">
+      <div class="section-head"><div><h2>Личный кабинет</h2><p class="section-subtitle">Ваши идеи, статусы, записи на походы и достижения.</p></div></div>
+      <div class="grid-2">
+        <div class="panel"><h3>Мои идеи</h3><div class="list" id="myIdeas"></div></div>
+        <div class="panel"><h3>Мои достижения</h3><div class="list" id="achievements"></div></div>
+      </div>
+    </section>
+
+    <section id="rules" class="section">
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Что взять в поход 🎒</h3>
+          <ul class="check-list">
+            <li>💧 Вода</li><li>🥪 Перекус</li><li>🥾 Удобная обувь</li><li>🧥 Ветровка или дождевик</li>
+            <li>📱 Заряженный телефон</li><li>🧴 Салфетки и личные вещи</li><li>🗑️ Пакет для мусора</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Правила безопасности ⚠️</h3>
+          <ul class="rules">
+            <li>Не отходить от группы без разрешения руководителя.</li>
+            <li>Не трогать неизвестные растения, грибы и животных.</li>
+            <li>Сообщать взрослым, если стало плохо или устал.</li>
+            <li>Не оставлять мусор на маршруте.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="eco" class="section">
+      <div class="section-head"><div><h2>Экологический кодекс</h2><p class="section-subtitle">Правила клуба для бережного отношения к природе.</p></div></div>
+      <div class="grid-3">
+        <div class="panel"><h3>Не мусорим</h3><p>Всё, что принесли с собой, забираем обратно.</p></div>
+        <div class="panel"><h3>Не вредим природе</h3><p>Не ломаем ветки, не пугаем животных, не срываем редкие растения.</p></div>
+        <div class="panel"><h3>Помогаем маршруту</h3><p>Если видим мусор, по возможности забираем его с собой.</p></div>
+      </div>
+    </section>
+
+
+    <section id="contacts" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Контакты клуба</h2>
+          <p class="section-subtitle">Здесь можно указать реальные данные школы и руководителя клуба.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="official-card">
+          <span class="mini-label">📞 Контактная информация</span>
+          <h3>Связь с клубом</h3>
+          <div class="contact-grid">
+            <div class="contact-item">
+              <strong>Школа</strong>
+              <span>Название школы можно вписать здесь</span>
+            </div>
+            <div class="contact-item">
+              <strong>Руководитель</strong>
+              <span>ФИО руководителя клуба</span>
+            </div>
+            <div class="contact-item">
+              <strong>Место сбора</strong>
+              <span>Кабинет / холл / школьный двор</span>
+            </div>
+            <div class="contact-item">
+              <strong>Почта</strong>
+              <span>club@example.ru</span>
+            </div>
+          </div>
+          <div class="edit-hint">
+            Эти данные оставлены как заглушки — ты сможешь заменить их на настоящие контакты своей школы.
+          </div>
+        </div>
+
+        <div class="official-card">
+          <span class="mini-label">🕘 Время работы</span>
+          <h3>График клуба</h3>
+          <p>
+            Встречи клуба, обсуждение маршрутов и подготовка к мероприятиям проводятся по расписанию,
+            утверждённому руководителем.
+          </p>
+          <ul class="objective-list">
+            <li>Подготовка к походам и инструктаж участников.</li>
+            <li>Приём идей маршрутов через личный кабинет.</li>
+            <li>Публикация новостей и фотоотчётов после модерации.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="memo" class="section">
+      <div class="section-head">
+        <div><h2>Памятка участника похода</h2><p class="section-subtitle">Её можно распечатать или сохранить как PDF через печать браузера.</p></div>
+        <button class="btn btn-primary" onclick="window.print()">Сохранить как PDF</button>
+      </div>
+      <div class="panel">
+        <h3>Перед походом</h3>
+        <ul class="rules">
+          <li>Проверьте дату, место сбора и время возвращения.</li>
+          <li>Возьмите воду, перекус, удобную обувь, ветровку и заряженный телефон.</li>
+          <li>Сообщите руководителю о самочувствии и важных ограничениях.</li>
+          <li>В дороге держитесь группы и выполняйте инструкции взрослых.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="admin" class="section editor-only">
+      <div class="section-head"><div><h2>Панель редактора</h2><p class="section-subtitle">Управление контентом сайта, модерация, публикации и заявки.</p></div></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Добавить пост</h3>
+          <form id="postForm">
+            <div class="form-grid">
+              <label class="field">Название<input id="postTitle" required></label>
+              <label class="field">Дата<input id="postDate" required></label>
+              <label class="field">Место<input id="postPlace" required></label>
+              <label class="field">Участники<input id="postChildren" required></label>
+              <label class="field">Тип<select id="postLevel"><option>Лёгкий маршрут</option><option>Средний маршрут</option><option>Сложный маршрут</option><option>Учебная экскурсия</option><option>Поход</option><option>Экскурсия</option><option>Прогулка</option></select></label>
+              <label class="field">Значок<input id="postEmoji" value="🌲"></label>
+              <label class="field full">Фото<input id="postPhoto" type="file" accept="image/*"></label>
+              <label class="field full">Описание<textarea id="postDesc" required></textarea></label>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary">Опубликовать</button></div>
+            <div class="message" id="postMsg"></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Модерация идей</h3>
+          <div class="list" id="adminIdeas"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Добавить поход в календарь</h3>
+          <form id="hikeForm">
+            <div class="form-grid">
+              <label class="field">Название<input id="hikeTitle" required></label>
+              <label class="field">Дата<input id="hikeDate" required></label>
+              <label class="field">Место<input id="hikePlace" required></label>
+              <label class="field">Статус<select id="hikeStatus"><option value="open">Набор открыт</option><option value="closed">Мест нет</option><option value="done">Завершён</option></select></label>
+              <label class="field full">Что взять<input id="hikeTake" required></label>
+              <label class="field full">Описание<textarea id="hikeDesc" required></textarea></label>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary">Добавить</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Новости клуба</h3>
+          <form id="newsForm">
+            <div class="form-grid">
+              <label class="field">Заголовок<input id="newsTitle" required></label>
+              <label class="field">Дата<input id="newsDate" required></label>
+              <label class="field full">Текст<textarea id="newsText" required></textarea></label>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary">Опубликовать новость</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Модерация фото</h3>
+          <div class="list" id="adminPhotos"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Маршрут месяца</h3>
+          <form id="monthForm">
+            <div class="form-grid">
+              <label class="field">Название<input id="monthTitleInput" required></label>
+              <label class="field">Дата<input id="monthDateInput" required></label>
+              <label class="field">Место<input id="monthPlaceInput" required></label>
+              <label class="field">Уровень<input id="monthLevelInput" required></label>
+              <label class="field full">Фото<input id="monthPhotoInput" type="file" accept="image/*"></label>
+              <label class="field full">Описание<textarea id="monthDescInput" required></textarea></label>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary">Сохранить</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="page footer-extended">
+      <div>
+        <h3>Туристический клуб «Мир вокруг нас»</h3>
+        <p>Школьный сайт для публикации новостей, маршрутов, идей участников, фотоотчётов и памяток по безопасному туризму.</p>
+        <div class="footer-links">
+          <a href="#about">О клубе</a>
+          <a href="#parents">Для родителей</a>
+          <a href="#contacts">Контакты</a>
+          <a href="#memo">Памятка</a>
+        </div>
+      </div>
+      <div>
+        <p><strong>Учебный проект / 2026</strong></p>
+        <p>Контактные данные и сведения о школе можно заменить в разделе «Контакты клуба».</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="auth-panel" id="authPanel">
+    <div class="auth-box">
+      <div class="login-top">
+        <div><h3 id="authTitle">Вход</h3><p id="authSub">Войдите, чтобы пользоваться сайтом.</p></div>
+        <button class="close-btn" id="closeAuth">×</button>
+      </div>
+      <div class="tabs"><button class="tab active" id="loginTab">Вход</button><button class="tab" id="regTab">Регистрация</button></div>
+      <form id="loginForm">
+        <div class="form-grid" style="grid-template-columns:1fr">
+          <label class="field">Логин<input id="loginInput" required></label>
+          <label class="field">Пароль<input id="passInput" type="password" required></label>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary">Войти</button></div>
+      </form>
+      <form id="regForm" class="hidden">
+        <div class="form-grid" style="grid-template-columns:1fr">
+          <label class="field">Имя<input id="regName" required></label>
+          <label class="field">Класс / группа<input id="regGroup" required></label>
+          <label class="field">Логин<input id="regLogin" required></label>
+          <label class="field">Пароль<input id="regPass" type="password" required></label>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary">Создать аккаунт</button></div>
+      </form>
+      <div class="message" id="authMsg"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="detailModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div><h3 id="detailTitle">Подробнее</h3><p id="detailSub"></p></div>
+        <button class="close-btn" id="closeDetail">×</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="joinModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div><h3>Анкета записи на поход</h3><p id="joinSub"></p></div>
+        <button class="close-btn" id="closeJoin">×</button>
+      </div>
+      <form id="joinForm">
+        <div class="form-grid">
+          <label class="field">Телефон родителя<input id="parentPhone" required placeholder="+7..."></label>
+          <label class="field">Опыт походов<input id="experience" placeholder="Например: был(а) 2 раза"></label>
+          <label class="field full">Ограничения / здоровье<textarea id="health" placeholder="Если нет — напишите 'нет'"></textarea></label>
+          <label class="field full"><span><input id="agreeRules" type="checkbox" style="width:auto" required> С правилами безопасности ознакомлен(а)</span></label>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary">Записаться</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let state = {};
+    let token = localStorage.getItem("mn_token") || "";
+    let activeHikeId = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(v) {
+      return String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function api(path, options = {}) {
+      return fetch(path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: "Bearer " + token } : {}),
+          ...(options.headers || {})
+        }
+      }).then(async r => {
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.error || "Ошибка запроса");
+        return data;
+      });
+    }
+
+    function fileData(input) {
+      return new Promise(resolve => {
+        const file = input.files && input.files[0];
+        if (!file) return resolve("");
+        if (!file.type.startsWith("image/")) return resolve("");
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function msg(el, text, type = "ok") {
+      el.textContent = text;
+      el.className = "message " + type;
+      setTimeout(() => { el.className = "message"; el.textContent = ""; }, 4000);
+    }
+
+    async function load() {
+      state = await api("/api/state");
+      render();
+    }
+
+    function render() {
+      const me = state.me;
+      document.body.classList.toggle("logged", !!me);
+      document.body.classList.toggle("editor", !!me && (me.role === "editor" || me.role === "admin"));
+      $("logoutBtn").classList.toggle("hidden", !me);
+      $("notifyBtn").classList.toggle("hidden", !me);
+      $("userPill").textContent = me ? (me.role === "editor" ? "🛠️ Редактор" : "👤 " + me.name) : "Гость";
+
+      renderStats();
+      renderMonth();
+      renderNews();
+      renderPosts();
+      renderIdeas();
+      renderHikes();
+      renderGallery();
+      renderAccount();
+      renderAdmin();
+      renderNotifications();
+    }
+
+    function renderStats() {
+      $("postsCount").textContent = state.posts.length;
+      $("usersCount").textContent = state.users?.length || "—";
+      $("ideasCount").textContent = state.ideas.filter(i => i.status === "waiting").length;
+      $("likesCount").textContent = state.ideas.reduce((s,i) => s + (i.likes || []).length, 0);
+    }
+
+    function renderMonth() {
+      const m = state.monthRoute;
+      $("monthRoute").innerHTML = `
+        <div class="route-photo">${m.photo ? `<img src="${m.photo}">` : "🧭"}</div>
+        <div class="route-content">
+          <div class="meta"><span class="tag blue">📅 ${esc(m.date)}</span><span class="tag">📍 ${esc(m.place)}</span><span class="tag orange">⭐ ${esc(m.level)}</span></div>
+          <h3>${esc(m.title)}</h3><p>${esc(m.description)}</p>
+          <a class="btn btn-primary" href="#hikes">Смотреть календарь</a>
+        </div>`;
+      if ($("monthTitleInput")) {
+        $("monthTitleInput").value = m.title; $("monthDateInput").value = m.date; $("monthPlaceInput").value = m.place; $("monthLevelInput").value = m.level; $("monthDescInput").value = m.description;
+      }
+    }
+
+    function renderNews() {
+      $("newsList").innerHTML = state.news.length ? state.news.map(n => `
+        <article class="card news-card"><span class="tag blue">📰 ${esc(n.date)}</span><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></article>
+      `).join("") : `<div class="empty">Новостей пока нет.</div>`;
+    }
+
+    function photoHtml(item, date) {
+      if (item.photo) return `<div class="photo-box has"><img src="${item.photo}"><span class="photo-date">${esc(date || "")}</span></div>`;
+      return `<div class="photo-box"><span>${esc(item.emoji || "🌲")}</span><span class="photo-date">${esc(date || "")}</span></div>`;
+    }
+
+    function renderPosts() {
+      const q = $("postSearch").value.toLowerCase().trim();
+      const f = $("postFilter").value;
+      const posts = state.posts.filter(p => {
+        const hay = [p.title,p.place,p.children,p.description,p.level].join(" ").toLowerCase();
+        return (!q || hay.includes(q)) && (f === "all" || p.level === f);
+      });
+      $("postsList").innerHTML = posts.length ? posts.map(p => `
+        <article class="card post-card">
+          ${photoHtml(p, p.date)}
+          <h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
+          <div class="meta"><span class="tag">📍 ${esc(p.place)}</span><span class="tag">👥 ${esc(p.children)}</span><span class="tag orange">⭐ ${esc(p.level)}</span></div>
+          <div class="form-actions">
+            <button class="btn btn-light btn-small" onclick="openPost('${p.id}')">Подробнее</button>
+            ${state.me?.role === "editor" ? `<button class="btn btn-danger btn-small" onclick="deletePost('${p.id}')">Удалить</button>` : ""}
+          </div>
+        </article>`).join("") : `<div class="empty">Посты не найдены.</div>`;
+    }
+
+    function renderIdeas() {
+      $("ideasList").innerHTML = state.ideas.length ? state.ideas.map(i => {
+        const liked = state.me && (i.likes || []).includes(state.me.id);
+        return `<article class="card idea-card">
+          ${i.photo ? `<div class="gallery-img"><img src="${i.photo}"></div>` : ""}
+          <div class="meta"><span class="status ${i.status}">${statusText(i.status)}</span><span class="tag blue">👤 ${esc(i.authorName)}</span><span class="tag orange">👍 ${(i.likes||[]).length}</span></div>
+          <h4>${esc(i.title)}</h4><p>${esc(i.description)}</p>
+          <div class="meta"><span class="tag">📍 ${esc(i.place)}</span><span class="tag">👥 ${esc(i.group)}</span><span class="tag">🧭 ${esc(i.type)}</span></div>
+          ${i.editorComment ? `<div class="comment">Комментарий редактора: ${esc(i.editorComment)}</div>` : ""}
+          ${state.me && state.me.role !== "editor" ? `<button class="btn ${liked ? "btn-light" : "btn-primary"} btn-small" onclick="likeIdea('${i.id}')">${liked ? "Убрать голос" : "Поддержать идею"}</button>` : ""}
+        </article>`;
+      }).join("") : `<div class="empty">Пока нет идей. Можно предложить первую.</div>`;
+    }
+
+    function renderHikes() {
+      $("hikesList").innerHTML = state.hikes.length ? state.hikes.map(h => {
+        const joined = state.me && (h.joined || []).some(j => j.userId === state.me.id);
+        return `<article class="card hike-card">
+          <div class="meta"><span class="status ${h.status}">${hikeStatus(h.status)}</span><span class="tag blue">📅 ${esc(h.date)}</span></div>
+          <h3>${esc(h.title)}</h3><p>${esc(h.description)}</p>
+          <div class="meta"><span class="tag">📍 ${esc(h.place)}</span><span class="tag">🎒 ${esc(h.take)}</span><span class="tag orange">👥 ${(h.joined||[]).length}</span></div>
+          <div class="form-actions">
+            ${state.me && state.me.role !== "editor" && h.status === "open" ? `<button class="btn ${joined ? "btn-light" : "btn-primary"} btn-small" onclick="openJoin('${h.id}')">${joined ? "Отменить запись" : "Записаться"}</button>` : ""}
+            <button class="btn btn-light btn-small" onclick="openHike('${h.id}')">Подробнее</button>
+            ${state.me?.role === "editor" ? `<button class="btn btn-danger btn-small" onclick="deleteHike('${h.id}')">Удалить</button>` : ""}
+          </div>
+        </article>`;
+      }).join("") : `<div class="empty">Походов пока нет.</div>`;
+    }
+
+    function renderGallery() {
+      const postPhotos = state.posts.filter(p => p.photo).map(p => ({title:p.title, caption:p.place, photo:p.photo}));
+      const items = [...state.gallery, ...postPhotos];
+      $("galleryList").innerHTML = items.length ? items.map(g => `
+        <article class="card gallery-card">
+          <div class="gallery-img"><img src="${g.photo}"></div>
+          <h4>${esc(g.title)}</h4><p>${esc(g.caption)}</p>
+        </article>`).join("") : `<div class="empty">Фото пока нет.</div>`;
+    }
+
+    function renderAccount() {
+      if (!state.me) return;
+      const mine = state.ideas.filter(i => i.authorId === state.me.id);
+      $("myIdeas").innerHTML = mine.length ? mine.map(i => `<div class="comment"><b>${esc(i.title)}</b><br>${statusText(i.status)}${i.editorComment ? "<br>Комментарий: " + esc(i.editorComment) : ""}</div>`).join("") : `<div class="empty">Вы пока не отправляли идеи.</div>`;
+      const joined = state.hikes.filter(h => (h.joined||[]).some(j => j.userId === state.me.id)).length;
+      const published = mine.filter(i => i.status === "published").length;
+      $("achievements").innerHTML = [
+        ["Первый вход", true],
+        ["Автор идеи", mine.length > 0],
+        ["Опубликованная идея", published > 0],
+        ["Участник похода", joined > 0],
+        ["Эко-герой", true]
+      ].map(([name, ok]) => `<div class="comment">${ok ? "🏅" : "🔒"} ${name}</div>`).join("");
+    }
+
+    function renderAdmin() {
+      if (!state.me || state.me.role !== "editor") return;
+      $("adminIdeas").innerHTML = state.ideas.length ? state.ideas.map(i => `
+        <div class="comment">
+          <b>${esc(i.title)}</b><br>${statusText(i.status)} · ${esc(i.authorName)} · 👍 ${(i.likes||[]).length}
+          <textarea id="comment_${i.id}" placeholder="Комментарий редактора">${esc(i.editorComment || "")}</textarea>
+          <div class="form-actions">
+            <button class="btn btn-primary btn-small" onclick="moderateIdea('${i.id}', 'publish')">Опубликовать</button>
+            <button class="btn btn-light btn-small" onclick="moderateIdea('${i.id}', 'reject')">Отклонить</button>
+            <button class="btn btn-danger btn-small" onclick="moderateIdea('${i.id}', 'delete')">Удалить</button>
+          </div>
+        </div>`).join("") : `<div class="empty">Идей нет.</div>`;
+
+      $("adminPhotos").innerHTML = state.photoSubmissions.length ? state.photoSubmissions.map(p => `
+        <div class="comment">
+          <b>${esc(p.title)}</b><br>${statusText(p.status)} · ${esc(p.authorName)}
+          ${p.photo ? `<div class="gallery-img"><img src="${p.photo}"></div>` : ""}
+          <div class="form-actions">
+            <button class="btn btn-primary btn-small" onclick="moderatePhoto('${p.id}', 'publish')">Опубликовать</button>
+            <button class="btn btn-light btn-small" onclick="moderatePhoto('${p.id}', 'reject')">Отклонить</button>
+            <button class="btn btn-danger btn-small" onclick="moderatePhoto('${p.id}', 'delete')">Удалить</button>
+          </div>
+        </div>`).join("") : `<div class="empty">Фото на модерации нет.</div>`;
+    }
+
+    function renderNotifications() {
+      if (!state.me) return;
+      const notes = state.notifications || [];
+      const unread = notes.filter(n => !n.read).length;
+      $("notifyCount").style.display = unread ? "grid" : "none";
+      $("notifyCount").textContent = unread;
+      $("notifyList").innerHTML = notes.length ? notes.map(n => `<div class="notify-item"><small>${new Date(n.createdAt).toLocaleString()}</small><br>${esc(n.text)}</div>`).join("") : `<div class="empty">Уведомлений нет.</div>`;
+    }
+
+    function statusText(s) {
+      return s === "published" ? "Опубликовано" : s === "rejected" ? "Отклонено" : "Ожидает проверки";
+    }
+    function hikeStatus(s) {
+      return s === "closed" ? "Мест нет" : s === "done" ? "Завершён" : "Набор открыт";
+    }
+
+    function openAuth(mode="login") {
+      $("authPanel").classList.add("open");
+      setAuthMode(mode);
+    }
+    function setAuthMode(mode) {
+      const login = mode === "login";
+      $("loginForm").classList.toggle("hidden", !login);
+      $("regForm").classList.toggle("hidden", login);
+      $("loginTab").classList.toggle("active", login);
+      $("regTab").classList.toggle("active", !login);
+      $("authTitle").textContent = login ? "Вход" : "Регистрация";
+    }
+
+    $("openAuthBtn").onclick = () => openAuth("login");
+    $("openAuthFromIdeas").onclick = () => openAuth("login");
+    $("closeAuth").onclick = () => $("authPanel").classList.remove("open");
+    $("loginTab").onclick = () => setAuthMode("login");
+    $("regTab").onclick = () => setAuthMode("register");
+    $("themeBtn").onclick = () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("mn_theme", document.body.classList.contains("dark") ? "dark" : "light");
+    };
+    if (localStorage.getItem("mn_theme") === "dark") document.body.classList.add("dark");
+
+    $("notifyBtn").onclick = () => $("notifyPanel").classList.toggle("open");
+    $("readNotesBtn").onclick = async () => { await api("/api/notifications/read", {method:"POST", body:"{}"}); await load(); };
+
+    $("loginForm").onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const data = await api("/api/login", {method:"POST", body: JSON.stringify({login:$("loginInput").value, password:$("passInput").value})});
+        token = data.token; localStorage.setItem("mn_token", token);
+        $("authPanel").classList.remove("open"); await load();
+      } catch (err) { msg($("authMsg"), err.message, "error"); }
+    };
+
+    $("regForm").onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const data = await api("/api/register", {method:"POST", body: JSON.stringify({name:$("regName").value, group:$("regGroup").value, login:$("regLogin").value, password:$("regPass").value})});
+        token = data.token; localStorage.setItem("mn_token", token);
+        $("authPanel").classList.remove("open"); await load();
+      } catch (err) { msg($("authMsg"), err.message, "error"); }
+    };
+
+    $("logoutBtn").onclick = async () => {
+      await api("/api/logout", {method:"POST", body:"{}"}).catch(()=>{});
+      token = ""; localStorage.removeItem("mn_token"); await load();
+    };
+
+    $("ideaForm").onsubmit = async e => {
+      e.preventDefault();
+      const photo = await fileData($("ideaPhoto"));
+      try {
+        await api("/api/ideas", {method:"POST", body: JSON.stringify({title:$("ideaTitle").value, place:$("ideaPlace").value, group:$("ideaGroup").value, type:$("ideaType").value, description:$("ideaDesc").value, photo})});
+        e.target.reset(); msg($("ideaMsg"), "Идея отправлена редактору.", "ok"); await load();
+      } catch(err) { msg($("ideaMsg"), err.message, "error"); }
+    };
+
+    $("postForm").onsubmit = async e => {
+      e.preventDefault();
+      const photo = await fileData($("postPhoto"));
+      try {
+        await api("/api/posts", {method:"POST", body: JSON.stringify({title:$("postTitle").value,date:$("postDate").value,place:$("postPlace").value,children:$("postChildren").value,level:$("postLevel").value,emoji:$("postEmoji").value,description:$("postDesc").value,photo})});
+        e.target.reset(); msg($("postMsg"), "Пост опубликован.", "ok"); await load();
+      } catch(err) { msg($("postMsg"), err.message, "error"); }
+    };
+
+    $("hikeForm").onsubmit = async e => {
+      e.preventDefault();
+      await api("/api/hikes", {method:"POST", body: JSON.stringify({title:$("hikeTitle").value,date:$("hikeDate").value,place:$("hikePlace").value,status:$("hikeStatus").value,take:$("hikeTake").value,description:$("hikeDesc").value})});
+      e.target.reset(); await load();
+    };
+
+    $("newsForm").onsubmit = async e => {
+      e.preventDefault();
+      await api("/api/news", {method:"POST", body: JSON.stringify({title:$("newsTitle").value,date:$("newsDate").value,text:$("newsText").value})});
+      e.target.reset(); await load();
+    };
+
+    $("photoSubmitForm").onsubmit = async e => {
+      e.preventDefault();
+      const photo = await fileData($("subPhotoFile"));
+      try {
+        await api("/api/photo-submissions", {method:"POST", body: JSON.stringify({title:$("subPhotoTitle").value, caption:$("subPhotoCaption").value, photo})});
+        e.target.reset(); msg($("photoSubmitMsg"), "Фото отправлено на модерацию.", "ok"); await load();
+      } catch(err) { msg($("photoSubmitMsg"), err.message, "error"); }
+    };
+
+    $("monthForm").onsubmit = async e => {
+      e.preventDefault();
+      const photo = await fileData($("monthPhotoInput"));
+      await api("/api/month-route", {method:"POST", body: JSON.stringify({title:$("monthTitleInput").value,date:$("monthDateInput").value,place:$("monthPlaceInput").value,level:$("monthLevelInput").value,description:$("monthDescInput").value,photo})});
+      await load();
+    };
+
+    $("postSearch").oninput = renderPosts;
+    $("postFilter").onchange = renderPosts;
+
+    async function likeIdea(id) { await api(`/api/ideas/${id}/like`, {method:"POST", body:"{}"}); await load(); }
+    async function moderateIdea(id, action) {
+      const editorComment = $(`comment_${id}`)?.value || "";
+      await api(`/api/ideas/${id}/moderate`, {method:"POST", body: JSON.stringify({action, editorComment})});
+      await load();
+    }
+    async function moderatePhoto(id, action) { await api(`/api/photo-submissions/${id}/moderate`, {method:"POST", body: JSON.stringify({action})}); await load(); }
+    async function deletePost(id) { await api(`/api/posts/${id}`, {method:"DELETE"}); await load(); }
+    async function deleteHike(id) { await api(`/api/hikes/${id}`, {method:"DELETE"}); await load(); }
+
+    function openPost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      $("detailTitle").textContent = p.title;
+      $("detailSub").textContent = p.place + " · " + p.date;
+      $("detailBody").innerHTML = `
+        <div class="detail-photo">${p.photo ? `<img src="${p.photo}">` : esc(p.emoji || "🌲")}</div>
+        <p>${esc(p.description)}</p>
+        <div class="meta" style="margin:14px 0"><span class="tag">👥 ${esc(p.children)}</span><span class="tag orange">⭐ ${esc(p.level)}</span></div>
+        <h3>Комментарии</h3>
+        <div class="list">${(p.comments||[]).map(c => `<div class="comment"><b>${esc(c.author)}</b><br>${esc(c.text)}</div>`).join("") || `<div class="empty">Комментариев пока нет.</div>`}</div>
+        ${state.me ? `<form id="commentForm" style="margin-top:14px"><label class="field">Ваш комментарий<textarea id="commentText" required></textarea></label><div class="form-actions"><button class="btn btn-primary">Отправить</button></div></form>` : `<div class="empty">Войдите, чтобы оставить комментарий.</div>`}
+      `;
+      $("detailModal").classList.add("open");
+      if (state.me) {
+        $("commentForm").onsubmit = async e => {
+          e.preventDefault();
+          await api(`/api/posts/${p.id}/comments`, {method:"POST", body: JSON.stringify({text:$("commentText").value})});
+          await load(); openPost(p.id);
+        };
+      }
+    }
+
+    function openHike(id) {
+      const h = state.hikes.find(x => x.id === id);
+      $("detailTitle").textContent = h.title;
+      $("detailSub").textContent = h.place + " · " + h.date;
+      $("detailBody").innerHTML = `
+        <p>${esc(h.description)}</p>
+        <div class="meta" style="margin:14px 0"><span class="status ${h.status}">${hikeStatus(h.status)}</span><span class="tag">🎒 ${esc(h.take)}</span><span class="tag orange">👥 Записались: ${(h.joined||[]).length}</span></div>
+        ${state.me?.role === "editor" ? `<h3>Анкеты участников</h3><div class="list">${(h.joined||[]).map(j => `<div class="comment"><b>${esc(j.name)}, ${esc(j.group)}</b><br>Телефон родителя: ${esc(j.parentPhone)}<br>Опыт: ${esc(j.experience)}<br>Здоровье: ${esc(j.health)}</div>`).join("") || `<div class="empty">Пока никто не записался.</div>`}</div>` : ""}
+      `;
+      $("detailModal").classList.add("open");
+    }
+
+    $("closeDetail").onclick = () => $("detailModal").classList.remove("open");
+    $("closeJoin").onclick = () => $("joinModal").classList.remove("open");
+
+    function openJoin(id) {
+      if (!state.me) return openAuth("login");
+      const hike = state.hikes.find(h => h.id === id);
+      const joined = (hike.joined || []).some(j => j.userId === state.me.id);
+      if (joined) return joinHike(id, {});
+      activeHikeId = id;
+      $("joinSub").textContent = hike.title + " · " + hike.date;
+      $("joinModal").classList.add("open");
+    }
+
+    $("joinForm").onsubmit = async e => {
+      e.preventDefault();
+      await joinHike(activeHikeId, {parentPhone:$("parentPhone").value, experience:$("experience").value, health:$("health").value, agree:$("agreeRules").checked});
+      $("joinModal").classList.remove("open");
+      e.target.reset();
+    };
+
+    async function joinHike(id, form) {
+      await api(`/api/hikes/${id}/join`, {method:"POST", body: JSON.stringify({form})});
+      await load();
+    }
+
+    load().catch(err => {
+      document.body.innerHTML = `<div class="page" style="padding:40px"><h1>Ошибка запуска</h1><p>${esc(err.message)}</p><p>Проверьте, что сайт открыт через сервер: http://localhost:3000</p></div>`;
+    });
+  </script>
+</body>
+</html>
